@@ -1,0 +1,69 @@
+package com.voltix;
+
+import java.net.*;
+import java.nio.ByteBuffer;
+import java.util.zip.CRC32;
+
+// -[] TODO: fazer um Dockerfile e docker-compose.yml para subir em uma EC2
+// -[] TODO: fazer sistema de log para, posteriormente, um agente (.py) fazer a coleta
+// -[] TODO: fazer mais validações em relação ao pacote, a fim de uma simulação mais factível
+// -[] TODO: fazer sistema persistência de dados recebidos, seja database (PostgreSQL ou MySQL) ou data lake (S3), a fim
+//  de uma simulação mais factível
+
+// referência: https://www.youtube.com/watch?v=yre19cIpYrQ
+public class Mdm {
+
+  public static void main(String[] args) {
+    // try-with-resources
+    try (DatagramSocket socket = new DatagramSocket(9999)) {
+
+      // buffer com 1024 bytes de espaço, é maior do que os 28 bytes que vão ser recebidos para evitar conflitos futuros
+      byte[] buffer = new byte[1024];
+
+      while (true) {
+        long timestampRunTime = System.currentTimeMillis() / 1000;
+
+        // receive bloqueia a thread até um novo pacote ser recebido
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        socket.receive(packet);
+
+        // pega dos dados, iniciando até o índice 0 até o tamanho do pacote
+        ByteBuffer byteBuffer = ByteBuffer.wrap(packet.getData(), 0, packet.getLength());
+
+        // pega apenas o corpo do pacote, sem o CRC
+        byte[] body = new byte[packet.getLength() - 4];
+        byteBuffer.get(body);
+
+        // pega o crc recebido em int e com o "& 0xFFFFFFFFL" converte para long sem sinal
+        long crcReceived = byteBuffer.getInt() & 0xFFFFFFFFL;
+
+        // calcula o CRC-32 do corpo do pacote
+        CRC32 crc = new CRC32();
+        crc.update(body);
+
+        // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
+        if (crc.getValue() != crcReceived) {
+          System.out.printf("WARNING | %s | CRC inválido, descartado | r=%s c=%s%n", timestampRunTime, crcReceived, crc.getValue());
+          continue;
+        }
+
+        // novo ByteBuffer para extrair as informações do corpo do pacote
+        ByteBuffer byteBufferBody = ByteBuffer.wrap(body);
+
+        // capturando todas as informações do corpo do pacote
+        int id = byteBufferBody.getInt();
+        int seq = byteBufferBody.getInt();
+        double ts = byteBufferBody.getDouble();
+        double kwh = byteBufferBody.getDouble();
+
+        long timestampPacket = (long) ts;
+
+        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", timestampRunTime, id, seq, kwh, timestampPacket);
+      }
+
+    } catch (Exception e){
+      System.out.printf("ERROR | %s | %s%n", (System.currentTimeMillis() / 1000), e.getMessage());
+    }
+  }
+
+}
