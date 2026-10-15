@@ -21,7 +21,7 @@ public class Mdm {
       byte[] buffer = new byte[1024];
 
       while (true) {
-        long timestampRunTime = System.currentTimeMillis() / 1000;
+        long threadTimestamp = System.currentTimeMillis() / 1000;
 
         // receive bloqueia a thread até um novo pacote ser recebido
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
@@ -43,7 +43,7 @@ public class Mdm {
 
         // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
         if (crc.getValue() != crcReceived) {
-          System.out.printf("WARNING | %s | CRC inválido, descartado | r=%s c=%s%n", timestampRunTime, crcReceived, crc.getValue());
+          System.out.printf("WARNING | %s | CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
         }
 
@@ -56,9 +56,9 @@ public class Mdm {
         double ts = byteBufferBody.getDouble();
         double kwh = byteBufferBody.getDouble();
 
-        long timestampPacket = (long) ts;
+        long packetTimestamp = (long) ts;
 
-        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", timestampRunTime, id, seq, kwh, timestampPacket);
+        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
       }
 
     } catch (Exception e){
