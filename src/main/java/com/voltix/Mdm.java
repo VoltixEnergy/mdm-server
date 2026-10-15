@@ -14,8 +14,10 @@ import java.util.zip.CRC32;
 public class Mdm {
 
   public static void main(String[] args) {
+    int PORT = 9999;
+
     // try-with-resources
-    try (DatagramSocket socket = new DatagramSocket(9999)) {
+    try (DatagramSocket socket = new DatagramSocket(PORT)) {
 
       // buffer com 1024 bytes de espaço, é maior do que os 28 bytes que vão ser recebidos para evitar conflitos futuros
       byte[] buffer = new byte[1024];
