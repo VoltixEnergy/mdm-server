@@ -70,17 +70,17 @@ public class Mdm {
           idSeqHash.put(id, 0);
 
         if (idSeqHash.get(id) == seq) {
-          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
           continue;
         } else if (idSeqHash.get(id) > seq) {
-          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
           idSeqHash.put(id, seq);
           continue;
         } else if (idSeqHash.get(id) != seq -1) {
           System.out.printf("WARNING | %s | message=Um ou mais pacotes foram perdidos%n", threadTimestamp);
         }
 
-        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
         idSeqHash.put(id, seq);
       }
     } catch (Exception e){
