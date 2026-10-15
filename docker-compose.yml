@@ -1,0 +1,18 @@
+services:
+  mdm-server-1:
+    build: ./
+    container_name: mdm-server-1
+    ports:
+      - "9999:9999/udp"
+
+  mdm-server-2:
+    build: ./
+    container_name: mdm-server-2
+    ports:
+      - "9998:9999/udp"
+
+  mdm-server-3:
+    build: ./
+    container_name: mdm-server-3
+    ports:
+      - "9997:9999/udp"
