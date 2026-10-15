@@ -2,11 +2,13 @@ package com.voltix;
 
 import java.net.*;
 import java.nio.ByteBuffer;
+import java.util.HashMap;
 import java.util.zip.CRC32;
 
-// -[] TODO: fazer um Dockerfile e docker-compose.yml para subir em uma EC2
+// -[X] TODO: fazer um Dockerfile e docker-compose.yml para subir em uma EC2
+//   -> [] TODO: configurar docker volumes para o sistema de log
 // -[] TODO: fazer sistema de log para, posteriormente, um agente (.py) fazer a coleta
-// -[] TODO: fazer mais validações em relação ao pacote, a fim de uma simulação mais factível
+// -[X] TODO: fazer mais validações em relação ao pacote, a fim de uma simulação mais factível
 // -[] TODO: fazer sistema persistência de dados recebidos, seja database (PostgreSQL ou MySQL) ou data lake (S3), a fim
 //  de uma simulação mais factível
 
@@ -15,6 +17,9 @@ public class Mdm {
 
   public static void main(String[] args) {
     int PORT = 9999;
+
+    // HashMap criado para fazer a validação da sequência
+    HashMap<Integer, Integer> idSeqHash = new HashMap<>();
 
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
@@ -61,9 +66,23 @@ public class Mdm {
 
         long packetTimestamp = (long) ts;
 
-        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
-      }
+        if (!idSeqHash.containsKey(id))
+          idSeqHash.put(id, 0);
 
+        if (idSeqHash.get(id) == seq) {
+          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          continue;
+        } else if (idSeqHash.get(id) > seq) {
+          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          idSeqHash.put(id, seq);
+          continue;
+        } else if (idSeqHash.get(id) != seq -1) {
+          System.out.printf("WARNING | %s | message=Um ou mais pacotes foram perdidos%n", threadTimestamp);
+        }
+
+        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.3f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+        idSeqHash.put(id, seq);
+      }
     } catch (Exception e){
       System.out.printf("ERROR | %s | message=%s%n", (System.currentTimeMillis() / 1000), e.getMessage());
     }
