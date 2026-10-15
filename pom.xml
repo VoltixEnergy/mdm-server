@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.voltix</groupId>
-    <artifactId>mdm-validator</artifactId>
+    <artifactId>mdm-server</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
