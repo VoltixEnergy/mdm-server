@@ -29,7 +29,7 @@ public class Mdm {
       byte[] buffer = new byte[1024];
 
       while (true) {
-        long threadTimestamp = System.currentTimeMillis() / 1000;
+        long threadTimestamp = System.currentTimeMillis();
 
         // receive bloqueia a thread até um novo pacote ser recebido
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
@@ -64,23 +64,23 @@ public class Mdm {
         double ts = byteBufferBody.getDouble();
         double kwh = byteBufferBody.getDouble();
 
-        long packetTimestamp = (long) ts;
+        long packetTimestampMs = (long) (ts * 1000);
 
         if (!idSeqHash.containsKey(id))
           idSeqHash.put(id, 0);
 
         if (idSeqHash.get(id) == seq) {
-          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           continue;
         } else if (idSeqHash.get(id) > seq) {
-          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           idSeqHash.put(id, seq);
           continue;
         } else if (idSeqHash.get(id) != seq -1) {
           System.out.printf("WARNING | %s | message=Um ou mais pacotes foram perdidos%n", threadTimestamp);
         }
 
-        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestamp);
+        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
         idSeqHash.put(id, seq);
       }
     } catch (Exception e){
