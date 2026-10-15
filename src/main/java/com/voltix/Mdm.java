@@ -43,9 +43,9 @@ public class Mdm {
 
         // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
         if (crc.getValue() != crcReceived) {
-          System.out.printf("WARNING | %s | CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
+          System.out.printf("WARNING | %s | message=CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
-        }
+      }
 
         // novo ByteBuffer para extrair as informações do corpo do pacote
         ByteBuffer byteBufferBody = ByteBuffer.wrap(body);
@@ -62,7 +62,7 @@ public class Mdm {
       }
 
     } catch (Exception e){
-      System.out.printf("ERROR | %s | %s%n", (System.currentTimeMillis() / 1000), e.getMessage());
+      System.out.printf("ERROR | %s | message=%s%n", (System.currentTimeMillis() / 1000), e.getMessage());
     }
   }
 
