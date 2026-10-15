@@ -18,6 +18,7 @@ public class Mdm {
 
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
+      System.out.printf("INFO | %s | message=Servidor está sendo executado na porta: %d%n", System.currentTimeMillis() / 1000, PORT);
 
       // buffer com 1024 bytes de espaço, é maior do que os 28 bytes que vão ser recebidos para evitar conflitos futuros
       byte[] buffer = new byte[1024];
