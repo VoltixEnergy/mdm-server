@@ -23,7 +23,7 @@ public class Mdm {
 
   public static void main(String[] args) {
     int PORT = 9999;
-    int LIMIT_TO_SEND = 4 * 100 * 20; // em média 3min (2 senders a 0.01s) e 1.4mb
+    int LIMIT_TO_SEND = 4 * 100 * 300; // em média 3min (2 senders a 0.01s) e 1.4mb
     String BUCKET_NAME = "grupo3-simulador-mdm";
     String BUCKET_PREFIX = "raw/";
 
