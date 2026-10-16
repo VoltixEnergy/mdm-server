@@ -1,15 +1,21 @@
 package com.voltix;
 
+import com.voltix.client.S3Provider;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+import java.io.File;
 import java.net.*;
 import java.nio.ByteBuffer;
-import java.util.HashMap;
+import java.util.*;
 import java.util.zip.CRC32;
 
 // -[X] TODO: fazer um Dockerfile e docker-compose.yml para subir em uma EC2
 //   -> [] TODO: configurar docker volumes para o sistema de log
 // -[] TODO: fazer sistema de log para, posteriormente, um agente (.py) fazer a coleta
 // -[X] TODO: fazer mais validações em relação ao pacote, a fim de uma simulação mais factível
-// -[] TODO: fazer sistema persistência de dados recebidos, seja database (PostgreSQL ou MySQL) ou data lake (S3), a fim
+// -[X] TODO: fazer sistema persistência de dados recebidos, seja database (PostgreSQL ou MySQL) ou data lake (S3), a fim
 //  de uma simulação mais factível
 
 // referência: https://www.youtube.com/watch?v=yre19cIpYrQ
@@ -17,6 +23,11 @@ public class Mdm {
 
   public static void main(String[] args) {
     int PORT = 9999;
+    int LIMIT_TO_SEND = 4 * 100 * 20; // em média 3min (2 senders a 0.01s) e 1.4mb
+    String BUCKET_NAME = "grupo3-simulador-mdm";
+    String BUCKET_PREFIX = "raw/";
+
+    List<String> packets = new ArrayList<String>();
 
     // HashMap criado para fazer a validação da sequência
     HashMap<Integer, Integer> idSeqHash = new HashMap<>();
@@ -53,7 +64,7 @@ public class Mdm {
         if (crc.getValue() != crcReceived) {
           System.out.printf("WARNING | %s | message=CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
-      }
+        }
 
         // novo ByteBuffer para extrair as informações do corpo do pacote
         ByteBuffer byteBufferBody = ByteBuffer.wrap(body);
@@ -82,9 +93,34 @@ public class Mdm {
 
         System.out.printf("INFO | %s | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
         idSeqHash.put(id, seq);
+
+        packets.add("" + id);
+        packets.add("" + ts);
+        packets.add("" + seq);
+        packets.add("" + kwh);
+
+        if (packets.size() >= LIMIT_TO_SEND) {
+          Writer writer = new Writer();
+          File file = writer.writeFile(packets);
+          packets = new ArrayList<>();
+
+          String fileName = BUCKET_PREFIX + System.currentTimeMillis() + "_" + UUID.randomUUID() + ".csv";
+
+          PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+              .bucket(BUCKET_NAME)
+              .key(fileName)
+              .build();
+
+          S3Client s3Client = new S3Provider().getS3Client();
+
+          s3Client.putObject(putObjectRequest, RequestBody.fromFile(file));
+          System.out.printf("INFO | %s | message=Dados enviados ao Bucket%n", System.currentTimeMillis());
+
+        }
       }
     } catch (Exception e){
-      System.out.printf("ERROR | %s | message=%s%n", (System.currentTimeMillis() / 1000), e.getMessage());
+      System.out.printf("ERROR | %s | message=%s%n", System.currentTimeMillis(), e.getMessage());
+      e.printStackTrace();
     }
   }
 
