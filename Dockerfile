@@ -1,17 +1,14 @@
 FROM maven:4.0.0-rc-4-amazoncorretto-21 AS build
 
-COPY src /app/src
-COPY pom.xml /app
-
 WORKDIR /app
-RUN mvn clean install
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 
-COPY --from=build /app/target/mdm-server-1.0-SNAPSHOT.jar /app/app.jar
-
 WORKDIR /app
+COPY --from=build /app/target/mdm-server-1.0-SNAPSHOT.jar app.jar
 
 EXPOSE 9999
-
 CMD ["java", "-jar", "app.jar"]
