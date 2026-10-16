@@ -6,6 +6,8 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintStream;
 import java.net.*;
 import java.nio.ByteBuffer;
 import java.util.*;
@@ -32,9 +34,19 @@ public class Mdm {
     // HashMap criado para fazer a validação da sequência
     HashMap<Integer, Integer> idSeqHash = new HashMap<>();
 
+    try {
+      PrintStream fileOut = new PrintStream(new File("output.log"));
+
+      System.setOut(fileOut);
+      System.setErr(fileOut);
+
+    } catch (FileNotFoundException e) {
+      System.err.printf("ERROR | %s | message=Não foi possível criar o arquivo de log%n", System.currentTimeMillis());
+    }
+
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
-      System.out.printf("INFO | %s | message=Servidor está sendo executado na porta: %d%n", System.currentTimeMillis() / 1000, PORT);
+      System.out.printf("INFO | %s | message=Servidor está sendo executado na porta: %d%n", System.currentTimeMillis(), PORT);
 
       // buffer com 1024 bytes de espaço, é maior do que os 28 bytes que vão ser recebidos para evitar conflitos futuros
       byte[] buffer = new byte[1024];
@@ -62,7 +74,7 @@ public class Mdm {
 
         // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
         if (crc.getValue() != crcReceived) {
-          System.out.printf("WARNING | %s | message=CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
+          System.out.printf("WARN | %s | message=CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
         }
 
@@ -81,17 +93,16 @@ public class Mdm {
           idSeqHash.put(id, 0);
 
         if (idSeqHash.get(id) == seq) {
-          System.out.printf("WARNING | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
+          System.out.printf("WARN | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           continue;
         } else if (idSeqHash.get(id) > seq) {
-          System.out.printf("WARNING | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
+          System.out.printf("WARN | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           idSeqHash.put(id, seq);
           continue;
         } else if (idSeqHash.get(id) != seq -1) {
-          System.out.printf("WARNING | %s | message=Um ou mais pacotes foram perdidos%n", threadTimestamp);
+          System.out.printf("WARN | %s | message=%d pacotes foram perdidos | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, seq - 1 - idSeqHash.get(id), id, seq, kwh, packetTimestampMs);
         }
 
-        System.out.printf("INFO | %s | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
         idSeqHash.put(id, seq);
 
         packets.add("" + id);
