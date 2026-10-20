@@ -26,7 +26,7 @@ public class Mdm {
   public static void main(String[] args) {
     int PORT = 9999;
     int LIMIT_TO_SEND = 4 * 100 * 300; // em média 3min (2 senders a 0.01s) e 1.4mb
-    String BUCKET_NAME = "grupo3-simulador-mdm";
+    String BUCKET_NAME = "mdm-s3-bucket-voltix";
     String BUCKET_PREFIX = "raw/";
 
     List<String> packets = new ArrayList<String>();
@@ -34,15 +34,8 @@ public class Mdm {
     // HashMap criado para fazer a validação da sequência
     HashMap<Integer, Integer> idSeqHash = new HashMap<>();
 
-    try {
-      PrintStream fileOut = new PrintStream(new File("output.log"));
 
-      System.setOut(fileOut);
-      System.setErr(fileOut);
 
-    } catch (FileNotFoundException e) {
-      System.err.printf("ERROR | %s | message=Não foi possível criar o arquivo de log%n", System.currentTimeMillis());
-    }
 
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
