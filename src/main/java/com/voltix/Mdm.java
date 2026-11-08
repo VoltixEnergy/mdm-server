@@ -6,16 +6,12 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintStream;
 import java.net.*;
 import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.zip.CRC32;
 
 // -[X] TODO: fazer um Dockerfile e docker-compose.yml para subir em uma EC2
-//   -> [] TODO: configurar docker volumes para o sistema de log
-// -[] TODO: fazer sistema de log para, posteriormente, um agente (.py) fazer a coleta
 // -[X] TODO: fazer mais validações em relação ao pacote, a fim de uma simulação mais factível
 // -[X] TODO: fazer sistema persistência de dados recebidos, seja database (PostgreSQL ou MySQL) ou data lake (S3), a fim
 //  de uma simulação mais factível
@@ -33,16 +29,6 @@ public class Mdm {
 
     // HashMap criado para fazer a validação da sequência
     HashMap<Integer, Integer> idSeqHash = new HashMap<>();
-
-    try {
-      PrintStream fileOut = new PrintStream(new File("output.log"));
-
-      System.setOut(fileOut);
-      System.setErr(fileOut);
-
-    } catch (FileNotFoundException e) {
-      System.err.printf("ERROR | %s | message=Não foi possível criar o arquivo de log%n", System.currentTimeMillis());
-    }
 
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
