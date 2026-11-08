@@ -31,6 +31,13 @@ public class Writer {
 
       bufferedWriter.flush();
       return path.toFile();
+    } catch (Exception e) {
+      StringWriter sw = new StringWriter();
+      PrintWriter pw = new PrintWriter(sw);
+      e.printStackTrace(pw);
+      String stackTraceString = sw.toString();
+      System.out.println(stackTraceString);
     }
+    return null;
   }
 }

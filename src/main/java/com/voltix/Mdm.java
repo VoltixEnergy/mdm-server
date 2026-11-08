@@ -6,6 +6,8 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.File;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.*;
 import java.nio.ByteBuffer;
 import java.util.*;
@@ -112,12 +114,15 @@ public class Mdm {
 
           s3Client.putObject(putObjectRequest, RequestBody.fromFile(file));
           System.out.printf("INFO | %s | message=Dados enviados ao Bucket%n", System.currentTimeMillis());
-
         }
       }
     } catch (Exception e){
       System.out.printf("ERROR | %s | message=%s%n", System.currentTimeMillis(), e.getMessage());
-      e.printStackTrace();
+      StringWriter sw = new StringWriter();
+      PrintWriter pw = new PrintWriter(sw);
+      e.printStackTrace(pw);
+      String stackTraceString = sw.toString();
+      System.out.println(stackTraceString);
     }
   }
 

@@ -5,6 +5,9 @@ import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
 public class S3Provider {
 
   private final AwsCredentialsProvider credentials;
@@ -14,9 +17,20 @@ public class S3Provider {
   }
 
   public S3Client getS3Client() {
-    return S3Client.builder()
-        .region(Region.US_EAST_1)
-        .credentialsProvider(credentials)
-        .build();
+    try {
+      return S3Client.builder()
+          .region(Region.US_EAST_1)
+          .credentialsProvider(credentials)
+          .build();
+
+    } catch (Exception e) {
+      StringWriter sw = new StringWriter();
+      PrintWriter pw = new PrintWriter(sw);
+      e.printStackTrace(pw);
+      String stackTraceString = sw.toString();
+      System.out.println(stackTraceString);
+    }
+
+    return null;
   }
 }
