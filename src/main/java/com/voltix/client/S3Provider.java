@@ -24,6 +24,7 @@ public class S3Provider {
           .build();
 
     } catch (Exception e) {
+      System.out.printf("ERROR | %s | S3 Client | %s%n", System.currentTimeMillis(), e.getMessage());
       StringWriter sw = new StringWriter();
       PrintWriter pw = new PrintWriter(sw);
       e.printStackTrace(pw);

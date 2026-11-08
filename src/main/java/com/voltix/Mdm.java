@@ -34,7 +34,7 @@ public class Mdm {
 
     // try-with-resources
     try (DatagramSocket socket = new DatagramSocket(PORT)) {
-      System.out.printf("INFO | %s | message=Servidor está sendo executado na porta: %d%n", System.currentTimeMillis(), PORT);
+      System.out.printf("INFO | %s | UDP Server | Servidor está sendo executado na porta: %d%n", System.currentTimeMillis(), PORT);
 
       // buffer com 1024 bytes de espaço, é maior do que os 28 bytes que vão ser recebidos para evitar conflitos futuros
       byte[] buffer = new byte[1024];
@@ -62,7 +62,7 @@ public class Mdm {
 
         // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
         if (crc.getValue() != crcReceived) {
-          System.out.printf("WARN | %s | message=CRC inválido, descartado | r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
+          System.out.printf("WARN | %s | Validation | CRC inválido, descartado: r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
         }
 
@@ -81,14 +81,14 @@ public class Mdm {
           idSeqHash.put(id, 0);
 
         if (idSeqHash.get(id) == seq) {
-          System.out.printf("WARN | %s | message=Pacote repetido, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
+          System.out.printf("WARN | %s | Validation | Pacote repetido, descartado: id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           continue;
         } else if (idSeqHash.get(id) > seq) {
-          System.out.printf("WARN | %s | message=Pacote fora de ordem, descartado | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
+          System.out.printf("WARN | %s | Validation | Pacote fora de ordem, descartado: id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, id, seq, kwh, packetTimestampMs);
           idSeqHash.put(id, seq);
           continue;
         } else if (idSeqHash.get(id) != seq -1) {
-          System.out.printf("WARN | %s | message=%d pacotes foram perdidos | id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, seq - 1 - idSeqHash.get(id), id, seq, kwh, packetTimestampMs);
+          System.out.printf("WARN | %s | Validation | %d pacotes foram perdidos: id=%d seq=%d kWh=%.5f ts=%s%n", threadTimestamp, seq - 1 - idSeqHash.get(id), id, seq, kwh, packetTimestampMs);
         }
 
         idSeqHash.put(id, seq);
@@ -113,11 +113,11 @@ public class Mdm {
           S3Client s3Client = new S3Provider().getS3Client();
 
           s3Client.putObject(putObjectRequest, RequestBody.fromFile(file));
-          System.out.printf("INFO | %s | message=Dados enviados ao Bucket%n", System.currentTimeMillis());
+          System.out.printf("INFO | %s | S3 Client | Dados enviados ao Bucket%n", System.currentTimeMillis());
         }
       }
     } catch (Exception e){
-      System.out.printf("ERROR | %s | message=%s%n", System.currentTimeMillis(), e.getMessage());
+      System.out.printf("ERROR | %s | UDP Server | %s%n", System.currentTimeMillis(), e.getMessage());
       StringWriter sw = new StringWriter();
       PrintWriter pw = new PrintWriter(sw);
       e.printStackTrace(pw);

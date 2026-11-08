@@ -32,6 +32,7 @@ public class Writer {
       bufferedWriter.flush();
       return path.toFile();
     } catch (Exception e) {
+      System.out.printf("ERROR | %s | File Writer | %s%n", System.currentTimeMillis(), e.getMessage());
       StringWriter sw = new StringWriter();
       PrintWriter pw = new PrintWriter(sw);
       e.printStackTrace(pw);
