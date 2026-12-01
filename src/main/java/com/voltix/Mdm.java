@@ -62,7 +62,7 @@ public class Mdm {
 
         // faz a validação entre o CRC enviado e o CRC do corpo do pacote recebido
         if (crc.getValue() != crcReceived) {
-          System.out.printf("WARN | %s | Validation | CRC inválido, descartado: r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
+          System.out.printf("INFO | %s | Validation | CRC inválido, descartado: r=%s c=%s%n", threadTimestamp, crcReceived, crc.getValue());
           continue;
         }
 
